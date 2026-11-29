@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.41
+- **The pen no longer erases itself.** A freehand stroke is filled as a ribbon; with the even-odd fill rule the places where the stroke crossed itself turned into transparent holes. The ribbon is now filled with the non-zero rule, so the overlapping parts of one stroke stay solid.
+
 ## 1.9.40
 - **The right language for recognition.** English text on a Russian Windows was sometimes “read” as Cyrillic, because the engine uses the language from the user profile. The picture is now recognised with both the profile language and English, and the result with more common words wins.
 - **0 and O.** In number-like tokens the usual confusion is corrected: “1O:3O” becomes “10:30”, “2O24” becomes “2024”, while words such as “B2B” are left alone.

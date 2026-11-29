@@ -480,6 +480,9 @@ public sealed class FreehandAnnotation : Annotation
         var geo = new StreamGeometry();
         using (var g = geo.Open())
         {
+            // Лента сама себя пересекает на петлях и резких поворотах. С правилом EvenOdd такие места
+            // становились дырками — линия «стирала» себя; NonZero заливает их сплошным цветом.
+            g.SetFillRule(FillRule.NonZero);
             g.BeginFigure(left[0], true);
             for (int i = 1; i < n; i++) g.LineTo(left[i]);
             for (int i = n - 1; i >= 0; i--) g.LineTo(right[i]);
