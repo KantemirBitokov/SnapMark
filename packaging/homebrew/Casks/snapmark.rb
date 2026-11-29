@@ -1,9 +1,9 @@
 cask "snapmark" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.9.39"
-  sha256 arm:   "3d31bcfdf63f1b8ad250b11f021fbedca1727a58f7a867c1acdbdcc073a70231",
-         intel: "30901d396e8de64c4a4e9f77a8a8307f427403dd31ae91790a17ccbff8c4f596"
+  version "1.9.40"
+  sha256 arm:   "8729ffb18ebbe7624318e415ab48e023e68ed71888432398fd8de6218acc8c8c",
+         intel: "b48ce154fc59faccb19fddde78d8f067aa682453d0c47f6ad17570c766bde5c8"
 
   url "https://github.com/KantemirBitokov/SnapMark/releases/download/v#{version}/SnapMark-#{version}-macOS-#{arch}.dmg"
   name "SnapMark"

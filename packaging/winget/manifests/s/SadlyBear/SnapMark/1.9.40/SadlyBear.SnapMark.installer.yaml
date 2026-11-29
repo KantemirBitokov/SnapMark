@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
 
 PackageIdentifier: SadlyBear.SnapMark
-PackageVersion: 1.9.39
+PackageVersion: 1.9.40
 InstallerType: inno
 Scope: user
 InstallModes:
@@ -10,7 +10,7 @@ InstallModes:
 UpgradeBehavior: install
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/KantemirBitokov/SnapMark/releases/download/v1.9.39/SnapMark-1.9.39-Setup.exe
-    InstallerSha256: 0279AD1BF1171A8A61789CB33E29541299CB010E574BEEC0B605C90D67115D52
+    InstallerUrl: https://github.com/KantemirBitokov/SnapMark/releases/download/v1.9.40/SnapMark-1.9.40-Setup.exe
+    InstallerSha256: 19813E7F8FBFE0CB87A279E29B3BF7832FF0EF03BA90F1BA58F6A8A3DEFA1FD9
 ManifestType: installer
 ManifestVersion: 1.6.0
