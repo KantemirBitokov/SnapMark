@@ -60,7 +60,28 @@
   nav .links a:hover { color: var(--text); }
 
   .hero { text-align: center; padding: 56px 0 32px; }
-  .hero img.icon { width: 112px; height: 112px; filter: drop-shadow(0 12px 24px rgba(10,132,255,.25)); }
+  .hero img.icon {
+    width: 112px; height: 112px; cursor: pointer; will-change: transform;
+    filter: drop-shadow(0 12px 24px rgba(10,132,255,.25));
+    /* При открытии иконка делает три оборота и плавно замедляется. */
+    animation: icon-spin 2.8s cubic-bezier(.1, .72, .16, 1) both;
+  }
+  @keyframes icon-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(1080deg); }
+  }
+  /* По клику — лёгкий подскок с пружинкой. */
+  .hero img.icon.bounce { animation: icon-bounce .62s cubic-bezier(.22, .9, .3, 1.25); }
+  @keyframes icon-bounce {
+    0% { transform: translateY(0) scale(1); }
+    34% { transform: translateY(-16px) scale(1.07); }
+    58% { transform: translateY(0) scale(.96); }
+    78% { transform: translateY(-5px) scale(1.02); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero img.icon, .hero img.icon.bounce { animation: none; }
+  }
   h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.02em; margin: 18px 0 14px; }
   .lead { font-size: clamp(18px, 2.4vw, 22px); color: var(--muted); max-width: 720px; margin: 0 auto 28px; }
   .cta { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
@@ -505,6 +526,24 @@
     resize();
     window.addEventListener("resize", resize);
     if (reduced) draw(); else requestAnimationFrame(frame);
+  })();
+</script>
+<script>
+  // Иконка в шапке: подскок по клику (вращение при загрузке — в CSS).
+  (function () {
+    const icon = document.querySelector(".hero img.icon");
+    if (!icon) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    icon.addEventListener("click", function () {
+      icon.classList.remove("bounce");
+      void icon.offsetWidth; // заставляем анимацию начаться заново
+      icon.classList.add("bounce");
+    });
+
+    icon.addEventListener("animationend", function (event) {
+      if (event.animationName === "icon-bounce") icon.classList.remove("bounce");
+    });
   })();
 </script>
 </body>
