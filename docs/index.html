@@ -157,6 +157,10 @@
   .lightbox.open { display: flex; }
   .lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; max-width: 94vw; }
   .lightbox img { max-width: 90vw; max-height: 82vh; border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+  /* Слой, который плавно тает поверх новой картинки при перелистывании. */
+  .lb-ghost { position: fixed; border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+    background: #000; object-fit: contain; pointer-events: none; z-index: 3;
+    opacity: 1; transition: opacity .26s ease; }
   .lightbox figcaption { margin-top: 14px; text-align: center; color: #d8d8dc; font-size: 15px; max-width: 900px; }
   .lb-btn { width: 44px; height: 44px; border-radius: 50%; flex: none; padding: 0;
     border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .07);
@@ -389,6 +393,11 @@
     let index = 0;
 
     function show(next) {
+      // Геометрию и адрес старой картинки запоминаем до подмены — из них делаем «тающий» слой.
+      const wasOpen = box.classList.contains("open");
+      const previousSrc = image.src;
+      const previous = image.getBoundingClientRect();
+
       index = (next + figures.length) % figures.length;
       const source = figures[index].querySelector("img");
       image.src = source.src;
@@ -398,6 +407,24 @@
       counter.textContent = (index + 1) + " / " + figures.length;
       box.classList.add("open");
       document.body.style.overflow = "hidden";
+
+      if (wasOpen && previousSrc && previous.width > 0) fadePrevious(previousSrc, previous);
+    }
+
+    // Старая картинка остаётся поверх новой и плавно растворяется.
+    function fadePrevious(src, rect) {
+      const ghost = document.createElement("img");
+      ghost.src = src;
+      ghost.className = "lb-ghost";
+      ghost.style.left = rect.left + "px";
+      ghost.style.top = rect.top + "px";
+      ghost.style.width = rect.width + "px";
+      ghost.style.height = rect.height + "px";
+      box.appendChild(ghost);
+
+      requestAnimationFrame(function () { ghost.style.opacity = "0"; });
+      ghost.addEventListener("transitionend", function () { ghost.remove(); });
+      setTimeout(function () { if (ghost.isConnected) ghost.remove(); }, 420);
     }
 
     function close() {
