@@ -76,21 +76,25 @@
   .btn-icon { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor;
     stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .btn.primary {
-    background: linear-gradient(180deg, #4aa8ff 0%, #0a84ff 55%, #0071e3 100%);
+    /* Только background-image: шорткат background сбрасывает background-origin обратно в padding-box,
+       и в полоске рамки снова повторялся хвост градиента. */
+    background-image: linear-gradient(180deg, #4aa8ff 0%, #0a84ff 55%, #0071e3 100%);
     color: #fff;
     box-shadow: 0 4px 12px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .22);
   }
   .btn.primary:hover {
-    background: linear-gradient(180deg, #61b4ff 0%, #2196ff 55%, #0a84ff 100%);
+    background-image: linear-gradient(180deg, #61b4ff 0%, #2196ff 55%, #0a84ff 100%);
     box-shadow: 0 6px 16px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .28);
   }
   .btn.ghost {
     border-color: var(--line); color: var(--text);
-    background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(0, 0, 0, .16)), var(--card);
+    background-color: var(--card);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(0, 0, 0, .16));
     box-shadow: 0 6px 16px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .08);
   }
   .btn.ghost:hover {
-    background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(0, 0, 0, .1)), var(--card);
+    background-color: var(--card);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(0, 0, 0, .1));
     border-color: var(--accent);
   }
   .small { font-size: 14px; color: var(--muted); margin-top: 12px; }
