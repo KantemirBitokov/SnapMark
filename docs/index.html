@@ -441,7 +441,9 @@
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const color = dark ? "rgba(140,165,255,0.34)" : "rgba(10,132,255,0.16)";
+    // В светлой теме бледно-голубые иконки на почти белом фоне почти не видны — берём насыщеннее и толще.
+    const color = dark ? "rgba(150,175,255,0.36)" : "rgba(0,105,220,0.34)";
+    const weight = dark ? 1.4 : 1.8;
 
     let width = 0, height = 0, particles = [];
 
@@ -486,7 +488,7 @@
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
         ctx.scale(k, k);
-        ctx.lineWidth = 1.4 / k;
+        ctx.lineWidth = weight / k;
         ctx.stroke(p.path);
         ctx.restore();
       }
