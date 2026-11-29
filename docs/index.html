@@ -156,7 +156,7 @@
     background: rgba(8, 8, 10, .93); backdrop-filter: blur(6px); padding: 24px; }
   .lightbox.open { display: flex; }
   .lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; max-width: 94vw; }
-  .lightbox img { max-width: 94vw; max-height: 82vh; border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+  .lightbox img { max-width: 90vw; max-height: 82vh; border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
   .lightbox figcaption { margin-top: 14px; text-align: center; color: #d8d8dc; font-size: 15px; max-width: 900px; }
   .lb-btn { width: 44px; height: 44px; border-radius: 50%; flex: none; padding: 0;
     border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .07);
@@ -167,10 +167,12 @@
   .lb-btn:active { transform: scale(.94); }
   .lb-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9;
     stroke-linecap: round; stroke-linejoin: round; }
-  /* Стрелки — во flex-потоке, поэтому центрируются по картинке, а не по окну. */
-  .lb-prev { order: 1; margin-right: 14px; }
-  .lb-next { order: 3; margin-left: 14px; }
-  .lightbox figure { order: 2; }
+  /* Стрелки закреплены у краёв окна, поэтому не уезжают за экран на широких скриншотах.
+     Чуть выше центра — чтобы совпадать с центром картинки, а не окна вместе с подписью. */
+  .lb-prev, .lb-next { position: absolute; z-index: 2; top: calc(50% - 14px); transform: translateY(-50%); }
+  .lb-prev { left: 18px; }
+  .lb-next { right: 18px; }
+  .lb-prev:active, .lb-next:active { transform: translateY(-50%) scale(.94); }
   .lb-close { position: absolute; right: 18px; top: 18px; }
   .lb-count { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: #b8b8bd; font-size: 13px; }
   /* На телефоне стрелки убираем — листаем свайпами. */
