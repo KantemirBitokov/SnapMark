@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.39
+- **Markdown lists survive better.** A line indented relative to the body text becomes a list item even when the OCR dropped the bullet glyph itself, and the first letter of such items is capitalised — “copy and share” turns into “Copy and share”.
+
 ## 1.9.38
 - **More accurate recognition.** Small fragments are scaled up more before OCR (3× below 900 px instead of 2×), words no longer get a stray space before commas and dots, table columns are aligned by the left edge of the cells — which stays stable when a cell holds several words — and Markdown heading levels are picked from the relative line height instead of fixed thresholds.
 
