@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.36
+- **Tables from a screenshot.** The text-recognition window gets a “Table” button: recognised words are grouped into rows and cells using their boxes, and the result is copied as TSV — ready to paste into Excel, Numbers or Google Sheets.
+- **Copy as Markdown.** The “Markdown” button turns the recognised lines into Markdown: larger short lines become headings, bulleted lines become list items, everything else becomes paragraphs.
+
 ## 1.9.35
 - **Apple artwork in the emoji category tabs.** When the Apple emoji set is selected, the tabs above the library use the same Apple images as the emoji themselves instead of the system font, and they switch back if the set changes while the library is open.
 
