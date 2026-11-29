@@ -1,0 +1,9 @@
+01:34:28.249 start supported=True problem=
+01:34:28.274 started screens=1 problem=
+01:34:31.358 click InputClick { X = 260, Y = 620, Button = Left } paused=False overHud=False active=True
+01:34:31.437 add shot=1024, 768 title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+01:34:33.048 click InputClick { X = 900, Y = 450, Button = Left } paused=False overHud=False active=True
+01:34:33.089 add shot=1024, 768 title=C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+01:34:34.707 click InputClick { X = 1023, Y = 700, Button = Left } paused=False overHud=False active=True
+01:34:34.730 add shot=1024, 768 title=Desktop
+01:34:37.324 finish steps=3 series=3
