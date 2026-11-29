@@ -18,8 +18,14 @@
     --accent: #0a84ff; --accent-2: #5e5ce6; --red: #ff3b30; --orange: #ff9500; --green: #34c759;
     --radius: 18px; --shadow: 0 10px 30px rgba(0,0,0,.08);
   }
+  /* Тёмная тема включается по системе, но ручной выбор пользователя важнее. */
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --muted: #98989d; --line: #2c2c2e; --shadow: none; }
+    :root:not([data-theme="light"]) {
+      --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --muted: #98989d; --line: #2c2c2e; --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --muted: #98989d; --line: #2c2c2e; --shadow: none;
   }
   * { box-sizing: border-box; }
   body {
@@ -45,7 +51,8 @@
   @keyframes floatA { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(6vw, 5vh, 0) scale(1.12); } }
   @keyframes floatB { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-7vw, 6vh, 0) scale(1.08); } }
   @keyframes floatC { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(4vw, -6vh, 0) scale(1.15); } }
-  @media (prefers-color-scheme: dark) { .bg span { opacity: .55; } }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bg span { opacity: .55; } }
+  :root[data-theme="dark"] .bg span { opacity: .55; }
   @media (prefers-reduced-motion: reduce) { .bg span { animation: none; } }
 
   /* Вьюга из иконок инструментов: холст над градиентами, но под содержимым. */
@@ -55,9 +62,25 @@
   nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
   nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text); }
   nav .brand img { width: 28px; height: 28px; }
+  nav .nav-right { display: flex; align-items: center; gap: 18px; }
   nav .links { display: flex; gap: 18px; font-size: 15px; }
   nav .links a { color: var(--muted); }
   nav .links a:hover { color: var(--text); }
+
+  /* Переключатель темы: круглая «монетка», которая переворачивается с луны на солнце. */
+  .theme-toggle { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); cursor: pointer; padding: 0; flex: none;
+    display: grid; place-items: center; perspective: 420px;
+    transition: border-color .2s ease, transform .12s ease; }
+  .theme-toggle:hover { border-color: var(--accent); }
+  .theme-toggle:active { transform: scale(.94); }
+  .theme-flip { position: relative; width: 18px; height: 18px; transform-style: preserve-3d;
+    transition: transform .55s cubic-bezier(.2, .75, .2, 1); }
+  .theme-toggle.light .theme-flip { transform: rotateY(180deg); }
+  .theme-face { position: absolute; inset: 0; display: grid; place-items: center; backface-visibility: hidden; }
+  .theme-face svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round; }
+  .theme-face.sun { transform: rotateY(180deg); }
 
   .hero { text-align: center; padding: 56px 0 32px; }
   .hero img.icon {
@@ -209,6 +232,13 @@
     nav .links { display: none; }
   }
 </style>
+<script>
+  // Тему ставим до первой отрисовки, иначе при сохранённом выборе страница мигает системной.
+  try {
+    var savedTheme = localStorage.getItem("snapmark-theme");
+    if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
+  } catch (e) { /* приватный режим */ }
+</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="a"></span><span class="b"></span><span class="c"></span></div>
@@ -216,11 +246,19 @@
 <div class="wrap">
   <nav>
     <a class="brand" href="#"><img src="icon.png" alt="">SnapMark</a>
+    <div class="nav-right">
     <div class="links">
       <a href="#features" data-i18n="nav.features">Features</a>
       <a href="#download" data-i18n="nav.download">Download</a>
       <a href="https://github.com/KantemirBitokov/SnapMark">GitHub</a>
       <a href="#" id="lang-switch">Русский</a>
+    </div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme" aria-pressed="false">
+      <span class="theme-flip">
+        <span class="theme-face moon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M12.6 2.9a7.3 7.3 0 1 0 4.5 12.5 5.8 5.8 0 0 1-4.5-12.5z"/></svg></span>
+        <span class="theme-face sun" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.3v1.7M10 16v1.7M2.3 10h1.7M16 10h1.7M4.7 4.7l1.2 1.2M14.1 14.1l1.2 1.2M15.3 4.7l-1.2 1.2M5.9 14.1l-1.2 1.2"/></svg></span>
+      </span>
+    </button>
     </div>
   </nav>
 
@@ -504,10 +542,15 @@
     const paths = iconPaths.map(function (d) { return new Path2D(d); });
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    // В светлой теме бледно-голубые иконки на почти белом фоне почти не видны — берём насыщеннее и толще.
-    const color = dark ? "rgba(150,175,255,0.36)" : "rgba(0,105,220,0.34)";
-    const weight = dark ? 1.4 : 1.8;
+
+    // Цвет иконок зависит от текущей темы, а она может переключаться вручную во время работы.
+    function palette() {
+      const explicit = document.documentElement.dataset.theme;
+      const dark = explicit ? explicit === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      return dark
+        ? { color: "rgba(150,175,255,0.36)", weight: 1.4 }
+        : { color: "rgba(0,105,220,0.34)", weight: 1.8 };
+    }
 
     let width = 0, height = 0, particles = [];
 
@@ -541,8 +584,9 @@
     }
 
     function draw() {
+      const paint = palette();
       ctx.clearRect(0, 0, width, height);
-      ctx.strokeStyle = color;
+      ctx.strokeStyle = paint.color;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       for (const p of particles) {
@@ -552,7 +596,7 @@
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
         ctx.scale(k, k);
-        ctx.lineWidth = weight / k;
+        ctx.lineWidth = paint.weight / k;
         ctx.stroke(p.path);
         ctx.restore();
       }
@@ -614,6 +658,31 @@
       icon.classList.remove("bounce");
       void icon.offsetWidth; // заставляем анимацию начаться заново
       icon.classList.add("bounce");
+    });
+  })();
+</script>
+<script>
+  // Тема: ручной выбор важнее системного и запоминается между заходами.
+  (function () {
+    const root = document.documentElement;
+    const toggle = document.getElementById("theme-toggle");
+    if (!toggle) return;
+
+    function apply(theme) {
+      root.dataset.theme = theme;
+      toggle.classList.toggle("light", theme === "light");
+      toggle.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
+      toggle.setAttribute("aria-label", theme === "light" ? "Switch to light theme" : "Switch to dark theme");
+      try { localStorage.setItem("snapmark-theme", theme); } catch (e) { /* приватный режим */ }
+    }
+
+    let saved = null;
+    try { saved = localStorage.getItem("snapmark-theme"); } catch (e) { /* приватный режим */ }
+    const system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    apply(saved === "light" || saved === "dark" ? saved : system);
+
+    toggle.addEventListener("click", function () {
+      apply(root.dataset.theme === "light" ? "dark" : "light");
     });
   })();
 </script>
