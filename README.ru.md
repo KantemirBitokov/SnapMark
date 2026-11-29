@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" height="128" alt="Иконка SnapMark">
+  <a href="https://kantemirbitokov.github.io/SnapMark/"><img src="docs/icon.png" width="128" height="128" alt="Иконка SnapMark"></a>
 </p>
 
 <h1 align="center">SnapMark</h1>
@@ -16,7 +16,7 @@
   <a href="README.md">English</a>
 </p>
 
-<p align="center"><img src="docs/media/markers.png" width="820" alt="Метки с комментариями прямо на скриншоте"></p>
+<p align="center"><a href="https://kantemirbitokov.github.io/SnapMark/"><img src="docs/media/markers.png" width="820" alt="Метки с комментариями прямо на скриншоте"></a></p>
 <p align="center"><sub>Метки с комментариями прямо на скриншоте</sub></p>
 
 ---
