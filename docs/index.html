@@ -30,7 +30,9 @@
   a { color: var(--accent); text-decoration: none; }
   /* Медленно плывущие градиентные пятна на фоне: страница «дышит», но текст остаётся читаемым. */
   .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-  .bg span { position: absolute; display: block; border-radius: 50%; filter: blur(70px); opacity: .3; }
+  /* Пятна без filter: blur() — размытие больших слоёв заставляло браузер перерисовывать их каждый кадр.
+     Градиент и так сходит в прозрачность, а transform анимируется на видеокарте. */
+  .bg span { position: absolute; display: block; border-radius: 50%; opacity: .3; will-change: transform; }
   .bg .a { width: 46vw; height: 46vw; left: -10vw; top: -14vw;
     background: radial-gradient(circle, rgba(10, 132, 255, .55), rgba(10, 132, 255, 0) 68%);
     animation: floatA 24s ease-in-out infinite alternate; }
@@ -397,7 +399,7 @@
     let width = 0, height = 0, particles = [];
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.floor(width * dpr);
@@ -409,7 +411,7 @@
     }
 
     function spawn() {
-      const count = Math.max(10, Math.min(22, Math.round(width / 95)));
+      const count = Math.max(8, Math.min(16, Math.round(width / 130)));
       particles = [];
       for (let i = 0; i < count; i++) {
         particles.push({
@@ -443,10 +445,25 @@
       }
     }
 
-    let last = 0;
+    let lastDraw = 0;
+    let running = true;
+
+    // Вкладка в фоне — не тратим кадры.
+    document.addEventListener("visibilitychange", function () {
+      running = !document.hidden;
+      if (running) {
+        lastDraw = 0;
+        requestAnimationFrame(frame);
+      }
+    });
+
     function frame(now) {
-      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
-      last = now;
+      if (!running) return;
+      requestAnimationFrame(frame);
+      // Для медленного снега 30 кадров в секунду достаточно, а прокрутка остаётся плавной.
+      if (now - lastDraw < 33) return;
+      const dt = lastDraw ? Math.min((now - lastDraw) / 1000, 0.08) : 0;
+      lastDraw = now;
       for (const p of particles) {
         p.y += p.speed * dt;
         p.x += Math.sin((p.y + p.size) * 0.004) * 6 * dt;
@@ -457,7 +474,6 @@
         }
       }
       draw();
-      requestAnimationFrame(frame);
     }
 
     resize();
