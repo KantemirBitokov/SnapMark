@@ -23,6 +23,9 @@ public sealed class OcrWindow : Window
     readonly TextLayer _layer;
     readonly Button _copySelected;
     readonly Button _copyAll;
+    readonly Button _copyTable;
+    readonly Button _copyMarkdown;
+    OcrResult? _result;
     readonly TextBlock _status = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 4, 0) }.Style("callout");
     readonly double _scaling;
     const double Pad = 14;
@@ -90,6 +93,10 @@ public sealed class OcrWindow : Window
 
         _copySelected = UiKit.SoftButton(L.T("Копировать выделенное"), () => _ = CopyAsync(all: false), primary: true);
         _copyAll = UiKit.SoftButton(L.T("Копировать всё"), () => _ = CopyAsync(all: true));
+        _copyTable = UiKit.SoftButton(L.T("Таблица"), () => _ = CopyTableAsync());
+        ToolTip.SetTip(_copyTable, L.T("Копировать таблицу в TSV"));
+        _copyMarkdown = UiKit.SoftButton(L.T("Markdown"), () => _ = CopyMarkdownAsync());
+        ToolTip.SetTip(_copyMarkdown, L.T("Копировать текст как Markdown"));
         var close = UiKit.ToolButton("Icon.Close", L.T("Закрыть (Esc)"), Close);
         _status.Text = L.T("Распознаю текст…");
         var bar = new GlassPanel
@@ -97,7 +104,7 @@ public sealed class OcrWindow : Window
             Child = new StackPanel
             {
                 Orientation = Orientation.Horizontal, Spacing = 6,
-                Children = { _status, _copySelected, _copyAll, close },
+                Children = { _status, _copySelected, _copyAll, _copyTable, _copyMarkdown, close },
             },
             Padding = new Thickness(6),
             HorizontalAlignment = HorizontalAlignment.Left,
@@ -152,6 +159,7 @@ public sealed class OcrWindow : Window
         try
         {
             var result = await TextRecognizer.RecognizeAsync(png);
+            _result = result;
             _layer.SetResult(result);
             if (result.IsEmpty)
                 _status.Text = L.T("Текст не найден");
@@ -171,8 +179,39 @@ public sealed class OcrWindow : Window
 
     void SyncButtons()
     {
+        bool has = _result is { IsEmpty: false };
         _copySelected.IsEnabled = _layer.HasSelection;
         _copyAll.IsEnabled = _layer.HasText;
+        _copyTable.IsEnabled = has;
+        _copyMarkdown.IsEnabled = has;
+    }
+
+    /// <summary>Скопировать распознанное как таблицу: ячейки через табуляцию.</summary>
+    async Task CopyTableAsync()
+    {
+        if (_result is null) return;
+        var tsv = TableReader.ToTsv(_result);
+        if (string.IsNullOrWhiteSpace(tsv))
+        {
+            _status.Text = L.T("Таблица не найдена");
+            return;
+        }
+
+        await SmartPaste.CopyPlainAsync(new ClipboardPayload { Text = tsv });
+        _status.Text = L.T("Скопировано");
+        DispatcherTimer.RunOnce(() => _status.Text = L.T("Выдели текст мышью"), TimeSpan.FromSeconds(1.6));
+    }
+
+    /// <summary>Скопировать распознанное как Markdown: заголовки, списки, абзацы.</summary>
+    async Task CopyMarkdownAsync()
+    {
+        if (_result is null) return;
+        var markdown = MarkdownWriter.FromOcr(_result);
+        if (string.IsNullOrWhiteSpace(markdown)) return;
+
+        await SmartPaste.CopyPlainAsync(new ClipboardPayload { Text = markdown });
+        _status.Text = L.T("Скопировано");
+        DispatcherTimer.RunOnce(() => _status.Text = L.T("Выдели текст мышью"), TimeSpan.FromSeconds(1.6));
     }
 
     async Task CopyAsync(bool all)
