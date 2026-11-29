@@ -69,12 +69,13 @@
 
   /* Переключатель темы: круглая «монетка», которая переворачивается с луны на солнце. */
   .theme-toggle { width: 38px; height: 38px; border-radius: 50%; border: 0;
-    background: var(--card); color: var(--text); cursor: pointer; padding: 0; flex: none;
+    /* Фон прозрачный: на тёмной странице круглая «карточка» читалась как ещё одна рамка. */
+    background: transparent; color: var(--text); cursor: pointer; padding: 0; flex: none;
     display: grid; place-items: center; perspective: 420px;
     /* Вместо рамки — мягкое свечение позади кнопки. */
-    box-shadow: 0 4px 14px rgba(10, 132, 255, .26), 0 0 22px rgba(10, 132, 255, .18);
+    box-shadow: 0 0 18px rgba(10, 132, 255, .3), 0 0 34px rgba(10, 132, 255, .18);
     transition: box-shadow .25s ease, transform .12s ease; }
-  .theme-toggle:hover { box-shadow: 0 6px 20px rgba(10, 132, 255, .42), 0 0 30px rgba(10, 132, 255, .3); }
+  .theme-toggle:hover { box-shadow: 0 0 24px rgba(10, 132, 255, .5), 0 0 44px rgba(10, 132, 255, .3); }
   .theme-toggle:active { transform: scale(.94); }
   .theme-flip { position: relative; width: 18px; height: 18px; transform-style: preserve-3d;
     transition: transform .55s cubic-bezier(.2, .75, .2, 1); }
