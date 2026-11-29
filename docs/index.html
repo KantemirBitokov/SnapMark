@@ -67,6 +67,9 @@
   .btn {
     display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 999px;
     font-weight: 600; font-size: 16px; border: 1px solid transparent; cursor: pointer;
+    /* Градиент должен начинаться от края рамки, иначе в полоске рамки повторяется его хвост:
+       сверху тёмный, снизу светлый. */
+    background-origin: border-box;
     transition: background .18s ease, box-shadow .18s ease, transform .12s ease;
   }
   .btn:active { transform: translateY(1px); }
