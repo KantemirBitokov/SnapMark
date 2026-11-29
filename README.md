@@ -59,6 +59,7 @@ ChatGPT/Claude, Jira, Word or an email. No more pasting images and text separate
 
 **Text & reference**
 - **Copy text from the screen (OCR)** — select an area, the text goes to the clipboard; offline (Windows OCR, macOS Vision, tesseract on Linux)
+- **Tables, QR codes and Markdown** — a screenshot of a table is copied as TSV ready for Excel, a QR code is decoded straight into the clipboard, and recognised text can be copied as clean Markdown
 - **Pin a screenshot** on top of all windows — move, zoom with the wheel, Ctrl+wheel for opacity
 - **Scrolling screenshot** — select the scrollable part of a page or document; SnapMark scrolls and stitches it, sticky headers appear once
 

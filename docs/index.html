@@ -28,7 +28,25 @@
     -webkit-font-smoothing: antialiased;
   }
   a { color: var(--accent); text-decoration: none; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  /* Медленно плывущие градиентные пятна на фоне: страница «дышит», но текст остаётся читаемым. */
+  .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .bg span { position: absolute; display: block; border-radius: 50%; filter: blur(70px); opacity: .3; }
+  .bg .a { width: 46vw; height: 46vw; left: -10vw; top: -14vw;
+    background: radial-gradient(circle, rgba(10, 132, 255, .55), rgba(10, 132, 255, 0) 68%);
+    animation: floatA 24s ease-in-out infinite alternate; }
+  .bg .b { width: 40vw; height: 40vw; right: -12vw; top: 6vh;
+    background: radial-gradient(circle, rgba(94, 92, 230, .5), rgba(94, 92, 230, 0) 68%);
+    animation: floatB 30s ease-in-out infinite alternate; }
+  .bg .c { width: 52vw; height: 52vw; left: 24vw; bottom: -28vw;
+    background: radial-gradient(circle, rgba(255, 59, 48, .34), rgba(255, 59, 48, 0) 70%);
+    animation: floatC 36s ease-in-out infinite alternate; }
+  @keyframes floatA { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(6vw, 5vh, 0) scale(1.12); } }
+  @keyframes floatB { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-7vw, 6vh, 0) scale(1.08); } }
+  @keyframes floatC { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(4vw, -6vh, 0) scale(1.15); } }
+  @media (prefers-color-scheme: dark) { .bg span { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { .bg span { animation: none; } }
+
+  .wrap { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 0 20px; }
   nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
   nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text); }
   nav .brand img { width: 28px; height: 28px; }
@@ -124,6 +142,7 @@
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><span class="a"></span><span class="b"></span><span class="c"></span></div>
 <div class="wrap">
   <nav>
     <a class="brand" href="#"><img src="icon.png" alt="">SnapMark</a>
@@ -163,6 +182,7 @@
       <div class="card"><div class="e">👣</div><h3 data-i18n="f7.t">Step-by-step guides</h3><p data-i18n="f7.d">One hotkey and work as usual: every click becomes a screenshot with an A, B, C marker. “Done” — the whole guide pastes with one Ctrl+V.</p></div>
       <div class="card"><div class="e">🔍</div><h3 data-i18n="f8.t">Text from the screen</h3><p data-i18n="f8.d">Select an area and its text is on the clipboard — offline. Scrolling screenshots of long pages; pin any screenshot on top of all windows.</p></div>
       <div class="card"><div class="e">🫥</div><h3 data-i18n="f9.t">Hide private data</h3><p data-i18n="f9.d">Blur or pixelate passwords, emails and faces. In videos — click highlights and shortcut keys for tutorials.</p></div>
+      <div class="card"><div class="e">🧾</div><h3 data-i18n="f10.t">Tables, QR and Markdown</h3><p data-i18n="f10.d">A screenshot of a table becomes a spreadsheet-ready TSV, a QR code is decoded straight to the clipboard, and any recognised text can be copied as clean Markdown.</p></div>
       <div class="card"><div class="e">🌍</div><h3 data-i18n="f6.t">Everywhere</h3><p data-i18n="f6.d">Windows, macOS and Linux. English, Русский, Deutsch, Français, Italiano, Español.</p></div>
     </div>
   </section>
@@ -224,6 +244,7 @@
     "f7.t": "Пошаговые инструкции", "f7.d": "Нажми сочетание и работай как обычно: каждый клик — скриншот с меткой A, B, C. «Готово» — вся инструкция вставляется одним Ctrl+V.",
     "f8.t": "Текст с экрана", "f8.d": "Выдели область — и её текст в буфере, без интернета. Длинные скриншоты страниц с прокруткой; любой скриншот можно закрепить поверх окон.",
     "f9.t": "Скрыть личное", "f9.d": "Размытие и пиксели для паролей, почты и лиц. В видео — подсветка кликов и показ сочетаний клавиш для обучающих роликов.",
+    "f10.t": "Таблицы, QR и Markdown", "f10.d": "Скриншот таблицы превращается в TSV для Excel, QR-код декодируется прямо в буфер, а распознанный текст копируется готовым Markdown.",
     "f6.t": "Везде", "f6.d": "Windows, macOS и Linux. English, Русский, Deutsch, Français, Italiano, Español.",
     "g.title": "Как это выглядит", "g.sub": "Настоящие скриншоты, сделанные самим SnapMark.",
     "g1": "Один Ctrl+V — картинка и комментарии приходят вместе", "g2": "У каждого объекта своя панель стиля", "g3": "Пошаговая инструкция: каждый клик — скриншот с меткой", "g4": "Распознавание текста: выделяй слова прямо на картинке, как в редакторе", "g5": "Запись экрана: клики, клавиши и камера для обучающих видео", "g6": "Обрезка записи и экспорт кусочка в GIF", "g7": "Длинный скриншот всей страницы", "g8": "Настройки в нативном стиле, как в macOS",
