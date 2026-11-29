@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.38
+- **More accurate recognition.** Small fragments are scaled up more before OCR (3× below 900 px instead of 2×), words no longer get a stray space before commas and dots, table columns are aligned by the left edge of the cells — which stays stable when a cell holds several words — and Markdown heading levels are picked from the relative line height instead of fixed thresholds.
+
 ## 1.9.37
 - **QR codes from a screenshot.** The recognition window gets a “QR code” button: a QR code in the picture is decoded and its contents copied to the clipboard.
 

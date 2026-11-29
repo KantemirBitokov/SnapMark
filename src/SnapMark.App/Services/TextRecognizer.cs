@@ -39,11 +39,23 @@ public static class TextRecognizer
         OcrWord? prev = null;
         foreach (var w in words)
         {
-            if (prev is not null && !(IsCjk(prev.Text) && IsCjk(w.Text))) sb.Append(' ');
+            if (prev is not null && NeedsSpace(prev.Text, w.Text)) sb.Append(' ');
             sb.Append(w.Text);
             prev = w;
         }
         return sb.ToString();
+    }
+
+    /// <summary>Пробел нужен не всегда: перед запятой/точкой его быть не должно, после «(» — тоже.</summary>
+    static bool NeedsSpace(string previous, string next)
+    {
+        if (previous.Length == 0 || next.Length == 0) return false;
+        if (IsCjk(previous) && IsCjk(next)) return false;
+
+        if (next[0] is ',' or '.' or ';' or ':' or '!' or '?' or ')' or ']' or '}' or '%' or '»' or '…') return false;
+        if (previous[^1] is '(' or '[' or '{' or '«' or '“' or '„') return false;
+
+        return true;
     }
 
     static bool IsCjk(string s) => s.Length > 0 && s.All(c => c is >= '\u3040' and <= '\u30FF' or >= '\u3400' and <= '\u9FFF' or >= '\uAC00' and <= '\uD7AF' or >= '\u0E00' and <= '\u0E7F');
@@ -86,7 +98,9 @@ public static class TextRecognizer
             using var bmp = SKBitmap.Decode(png);
             if (bmp is null) return (png, 1, 0, 0);
             double k = 1;
-            if (Math.Max(bmp.Width, bmp.Height) < 1200) k = 2;
+            int side = Math.Max(bmp.Width, bmp.Height);
+            if (side < 900) k = 3;        // совсем мелкий фрагмент — сильнее увеличиваем
+            else if (side < 1600) k = 2;
             if (Math.Max(bmp.Width, bmp.Height) * k > 8000) k = 8000.0 / Math.Max(bmp.Width, bmp.Height);
             if (Math.Abs(k - 1) < 0.01) return (png, 1, bmp.Width, bmp.Height);
             var info = new SKImageInfo((int)(bmp.Width * k), (int)(bmp.Height * k), SKColorType.Bgra8888, SKAlphaType.Premul);
