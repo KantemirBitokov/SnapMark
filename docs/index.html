@@ -63,14 +63,14 @@
   .hero img.icon {
     width: 112px; height: 112px; cursor: pointer; will-change: transform;
     filter: drop-shadow(0 12px 24px rgba(10,132,255,.25));
-    /* При открытии иконка делает три оборота и плавно замедляется. */
-    animation: icon-spin 2.8s cubic-bezier(.1, .72, .16, 1) both;
   }
+  /* Как монетка в игре: оборот вокруг вертикальной оси, а не «по кругу» на экране. */
+  .hero img.icon.spin-in { animation: icon-spin 4s cubic-bezier(.18, .72, .22, 1) both; }
   @keyframes icon-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(1080deg); }
+    from { transform: perspective(700px) rotateY(0deg); }
+    to { transform: perspective(700px) rotateY(1080deg); }
   }
-  /* По клику — лёгкий подскок с пружинкой. */
+  /* По клику — только подскок, без вращения. */
   .hero img.icon.bounce { animation: icon-bounce .62s cubic-bezier(.22, .9, .3, 1.25); }
   @keyframes icon-bounce {
     0% { transform: translateY(0) scale(1); }
@@ -80,7 +80,7 @@
     100% { transform: translateY(0) scale(1); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hero img.icon, .hero img.icon.bounce { animation: none; }
+    .hero img.icon.spin-in, .hero img.icon.bounce { animation: none; }
   }
   h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.02em; margin: 18px 0 14px; }
   .lead { font-size: clamp(18px, 2.4vw, 22px); color: var(--muted); max-width: 720px; margin: 0 auto 28px; }
@@ -529,20 +529,25 @@
   })();
 </script>
 <script>
-  // Иконка в шапке: подскок по клику (вращение при загрузке — в CSS).
+  // Иконка в шапке: вращение «монеткой» при загрузке и подскок по клику.
   (function () {
     const icon = document.querySelector(".hero img.icon");
     if (!icon) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    icon.classList.add("spin-in");
+
+    icon.addEventListener("animationend", function (event) {
+      if (event.animationName === "icon-spin") icon.classList.remove("spin-in");
+      if (event.animationName === "icon-bounce") icon.classList.remove("bounce");
+    });
+
     icon.addEventListener("click", function () {
+      // Клик отменяет вращение полностью: остаётся только подскок.
+      icon.classList.remove("spin-in");
       icon.classList.remove("bounce");
       void icon.offsetWidth; // заставляем анимацию начаться заново
       icon.classList.add("bounce");
-    });
-
-    icon.addEventListener("animationend", function (event) {
-      if (event.animationName === "icon-bounce") icon.classList.remove("bounce");
     });
   })();
 </script>
