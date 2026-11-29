@@ -67,10 +67,29 @@
   .btn {
     display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 999px;
     font-weight: 600; font-size: 16px; border: 1px solid transparent; cursor: pointer;
+    transition: background .18s ease, box-shadow .18s ease, transform .12s ease;
   }
-  .btn.primary { background: var(--accent); color: #fff; }
-  .btn.primary:hover { background: #3a9bff; }
-  .btn.ghost { border-color: var(--line); color: var(--text); background: var(--card); }
+  .btn:active { transform: translateY(1px); }
+  .btn-icon { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor;
+    stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .btn.primary {
+    background: linear-gradient(180deg, #4aa8ff 0%, #0a84ff 55%, #0071e3 100%);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(10, 132, 255, .3), inset 0 1px 0 rgba(255, 255, 255, .35);
+  }
+  .btn.primary:hover {
+    background: linear-gradient(180deg, #61b4ff 0%, #2196ff 55%, #0a84ff 100%);
+    box-shadow: 0 10px 26px rgba(10, 132, 255, .38), inset 0 1px 0 rgba(255, 255, 255, .42);
+  }
+  .btn.ghost {
+    border-color: var(--line); color: var(--text);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(0, 0, 0, .16)), var(--card);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+  .btn.ghost:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(0, 0, 0, .1)), var(--card);
+    border-color: var(--accent);
+  }
   .small { font-size: 14px; color: var(--muted); margin-top: 12px; }
 
   .demo {
@@ -165,7 +184,7 @@
     <h1 data-i18n="hero.title">Screenshots that explain themselves</h1>
     <p class="lead" data-i18n="hero.lead">Put A-B-C markers with comments right on a screenshot, copy a whole series with one Ctrl+C — and paste images and text into any chat at once.</p>
     <div class="cta">
-      <a class="btn primary" id="main-download" href="https://github.com/KantemirBitokov/SnapMark/releases/download/v1.9.41/SnapMark-1.9.41-Setup.exe">⬇ <span data-i18n="hero.download">Download</span></a>
+      <a class="btn primary" id="main-download" href="https://github.com/KantemirBitokov/SnapMark/releases/download/v1.9.41/SnapMark-1.9.41-Setup.exe"><svg class="btn-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.4v7.4"/><path d="M6.5 7.7 10 11.2l3.5-3.5"/><path d="M4.8 16.1h10.4"/></svg> <span data-i18n="hero.download">Download</span></a>
       <a class="btn ghost" href="https://github.com/KantemirBitokov/SnapMark">★ GitHub</a>
     </div>
     <div class="small" id="version-line">Version 1.9.41 · free, open source</div>
