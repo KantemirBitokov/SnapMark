@@ -12,7 +12,7 @@
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <!-- Платформенный код защищён проверками OperatingSystem.IsWindows() и т.п. -->
     <NoWarn>$(NoWarn);CA1416</NoWarn>
-    <Version>1.9.36</Version>
+    <Version>1.9.37</Version>
     <Product>SnapMark</Product>
     <Company>SadlyBear.pro</Company>
     <Copyright>© SadlyBear.pro</Copyright>
@@ -33,6 +33,8 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
     <!-- Захват звука компьютера (WASAPI loopback) и микрофона — только Windows. -->
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <!-- Чтение QR-кодов из снимка: чистый C#, без нативных зависимостей. -->
+    <PackageReference Include="ZXing.Net" Version="0.16.9" />
   </ItemGroup>
 
   <ItemGroup>

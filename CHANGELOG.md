@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.37
+- **QR codes from a screenshot.** The recognition window gets a “QR code” button: a QR code in the picture is decoded and its contents copied to the clipboard.
+
 ## 1.9.36
 - **Tables from a screenshot.** The text-recognition window gets a “Table” button: recognised words are grouped into rows and cells using their boxes, and the result is copied as TSV — ready to paste into Excel, Numbers or Google Sheets.
 - **Copy as Markdown.** The “Markdown” button turns the recognised lines into Markdown: larger short lines become headings, bulleted lines become list items, everything else becomes paragraphs.

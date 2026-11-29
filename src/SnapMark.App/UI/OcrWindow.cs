@@ -26,6 +26,8 @@ public sealed class OcrWindow : Window
     readonly Button _copyTable;
     readonly Button _copyMarkdown;
     OcrResult? _result;
+    readonly byte[] _png;
+    readonly Button _copyQr;
     readonly TextBlock _status = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 4, 0) }.Style("callout");
     readonly double _scaling;
     const double Pad = 14;
@@ -40,6 +42,7 @@ public sealed class OcrWindow : Window
 
     OcrWindow(byte[] png, PixelRect at)
     {
+        _png = png;
         SystemDecorations = SystemDecorations.None;
         Topmost = true;
         ShowInTaskbar = false;
@@ -97,6 +100,8 @@ public sealed class OcrWindow : Window
         ToolTip.SetTip(_copyTable, L.T("Копировать таблицу в TSV"));
         _copyMarkdown = UiKit.SoftButton(L.T("Markdown"), () => _ = CopyMarkdownAsync());
         ToolTip.SetTip(_copyMarkdown, L.T("Копировать текст как Markdown"));
+        _copyQr = UiKit.SoftButton(L.T("QR-код"), () => _ = CopyQrAsync());
+        ToolTip.SetTip(_copyQr, L.T("Копировать QR-код"));
         var close = UiKit.ToolButton("Icon.Close", L.T("Закрыть (Esc)"), Close);
         _status.Text = L.T("Распознаю текст…");
         var bar = new GlassPanel
@@ -104,7 +109,7 @@ public sealed class OcrWindow : Window
             Child = new StackPanel
             {
                 Orientation = Orientation.Horizontal, Spacing = 6,
-                Children = { _status, _copySelected, _copyAll, _copyTable, _copyMarkdown, close },
+                Children = { _status, _copySelected, _copyAll, _copyTable, _copyMarkdown, _copyQr, close },
             },
             Padding = new Thickness(6),
             HorizontalAlignment = HorizontalAlignment.Left,
@@ -210,6 +215,21 @@ public sealed class OcrWindow : Window
         if (string.IsNullOrWhiteSpace(markdown)) return;
 
         await SmartPaste.CopyPlainAsync(new ClipboardPayload { Text = markdown });
+        _status.Text = L.T("Скопировано");
+        DispatcherTimer.RunOnce(() => _status.Text = L.T("Выдели текст мышью"), TimeSpan.FromSeconds(1.6));
+    }
+
+    /// <summary>Скопировать содержимое QR-кода из снимка.</summary>
+    async Task CopyQrAsync()
+    {
+        var text = QrReader.Read(_png);
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            _status.Text = L.T("QR-код не найден");
+            return;
+        }
+
+        await SmartPaste.CopyPlainAsync(new ClipboardPayload { Text = text });
         _status.Text = L.T("Скопировано");
         DispatcherTimer.RunOnce(() => _status.Text = L.T("Выдели текст мышью"), TimeSpan.FromSeconds(1.6));
     }

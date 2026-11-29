@@ -575,4 +575,7 @@ GIF:	GIF:	GIF:	GIF:	GIF:	GIF:
 Копировать таблицу в TSV	Copy table as TSV	Tabelle als TSV kopieren	Copier le tableau en TSV	Copia la tabella come TSV	Copiar tabla como TSV
 Копировать текст как Markdown	Copy text as Markdown	Text als Markdown kopieren	Copier le texte en Markdown	Copia il testo come Markdown	Copiar texto como Markdown
 Таблица не найдена	No table found	Keine Tabelle gefunden	Aucun tableau trouvé	Nessuna tabella trovata	No se encontró ninguna tabla
+QR-код	QR code	QR-Code	QR code	Codice QR	Código QR
+Копировать QR-код	Copy QR code	QR-Code kopieren	Copier le QR code	Copia il codice QR	Copiar código QR
+QR-код не найден	No QR code found	Kein QR-Code gefunden	Aucun QR code trouvé	Nessun codice QR trovato	No se encontró ningún código QR
 
