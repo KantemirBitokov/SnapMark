@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text;
 using SkiaSharp;
 using SnapMark.Core;
@@ -6,17 +6,17 @@ using SnapMark.Core;
 namespace SnapMark.Services;
 
 /// <summary>
-/// Распознавание текста на картинке — локально, без интернета:
-///   • Windows — встроенный движок Windows.Media.Ocr (языки — из языков Windows; запускается через PowerShell,
-///     чтобы программе не требовалась отдельная сборка под конкретную версию Windows SDK);
-///   • macOS — Vision (VNRecognizeTextRequest) через JavaScript for Automation;
-///   • Linux — tesseract, если установлен.
+/// Р Р°СЃРїРѕР·РЅР°РІР°РЅРёРµ С‚РµРєСЃС‚Р° РЅР° РєР°СЂС‚РёРЅРєРµ вЂ” Р»РѕРєР°Р»СЊРЅРѕ, Р±РµР· РёРЅС‚РµСЂРЅРµС‚Р°:
+///   вЂў Windows вЂ” РІСЃС‚СЂРѕРµРЅРЅС‹Р№ РґРІРёР¶РѕРє Windows.Media.Ocr (СЏР·С‹РєРё вЂ” РёР· СЏР·С‹РєРѕРІ Windows; Р·Р°РїСѓСЃРєР°РµС‚СЃСЏ С‡РµСЂРµР· PowerShell,
+///     С‡С‚РѕР±С‹ РїСЂРѕРіСЂР°РјРјРµ РЅРµ С‚СЂРµР±РѕРІР°Р»Р°СЃСЊ РѕС‚РґРµР»СЊРЅР°СЏ СЃР±РѕСЂРєР° РїРѕРґ РєРѕРЅРєСЂРµС‚РЅСѓСЋ РІРµСЂСЃРёСЋ Windows SDK);
+///   вЂў macOS вЂ” Vision (VNRecognizeTextRequest) С‡РµСЂРµР· JavaScript for Automation;
+///   вЂў Linux вЂ” tesseract, РµСЃР»Рё СѓСЃС‚Р°РЅРѕРІР»РµРЅ.
 /// </summary>
 public static class TextRecognizer
 {
     public sealed class OcrException(string message) : Exception(message);
 
-    /// <summary>Слово и его рамка в пикселях исходной картинки.</summary>
+    /// <summary>РЎР»РѕРІРѕ Рё РµРіРѕ СЂР°РјРєР° РІ РїРёРєСЃРµР»СЏС… РёСЃС…РѕРґРЅРѕР№ РєР°СЂС‚РёРЅРєРё.</summary>
     public sealed record OcrWord(string Text, double X, double Y, double W, double H);
 
     public sealed class OcrLine
@@ -32,7 +32,7 @@ public static class TextRecognizer
         public bool IsEmpty => Lines.All(l => l.Words.Count == 0);
     }
 
-    /// <summary>Слова через пробел; для китайского, японского и тайского — без пробелов.</summary>
+    /// <summary>РЎР»РѕРІР° С‡РµСЂРµР· РїСЂРѕР±РµР»; РґР»СЏ РєРёС‚Р°Р№СЃРєРѕРіРѕ, СЏРїРѕРЅСЃРєРѕРіРѕ Рё С‚Р°Р№СЃРєРѕРіРѕ вЂ” Р±РµР· РїСЂРѕР±РµР»РѕРІ.</summary>
     public static string Join(IEnumerable<OcrWord> words)
     {
         var sb = new StringBuilder();
@@ -46,14 +46,14 @@ public static class TextRecognizer
         return sb.ToString();
     }
 
-    /// <summary>Пробел нужен не всегда: перед запятой/точкой его быть не должно, после «(» — тоже.</summary>
+    /// <summary>РџСЂРѕР±РµР» РЅСѓР¶РµРЅ РЅРµ РІСЃРµРіРґР°: РїРµСЂРµРґ Р·Р°РїСЏС‚РѕР№/С‚РѕС‡РєРѕР№ РµРіРѕ Р±С‹С‚СЊ РЅРµ РґРѕР»Р¶РЅРѕ, РїРѕСЃР»Рµ В«(В» вЂ” С‚РѕР¶Рµ.</summary>
     static bool NeedsSpace(string previous, string next)
     {
         if (previous.Length == 0 || next.Length == 0) return false;
         if (IsCjk(previous) && IsCjk(next)) return false;
 
-        if (next[0] is ',' or '.' or ';' or ':' or '!' or '?' or ')' or ']' or '}' or '%' or '»' or '…') return false;
-        if (previous[^1] is '(' or '[' or '{' or '«' or '“' or '„') return false;
+        if (next[0] is ',' or '.' or ';' or ':' or '!' or '?' or ')' or ']' or '}' or '%' or 'В»' or 'вЂ¦') return false;
+        if (previous[^1] is '(' or '[' or '{' or 'В«' or 'вЂњ' or 'вЂћ') return false;
 
         return true;
     }
@@ -73,7 +73,7 @@ public static class TextRecognizer
             if (OperatingSystem.IsWindows()) result = ParseWords(await WindowsAsync(image, dir));
             else if (OperatingSystem.IsMacOS()) result = ParseMac(await MacAsync(image, dir), w * k, h * k);
             else result = ParseTesseract(await TesseractAsync(image));
-            // Рамки — обратно в пиксели исходной картинки.
+            // Р Р°РјРєРё вЂ” РѕР±СЂР°С‚РЅРѕ РІ РїРёРєСЃРµР»Рё РёСЃС…РѕРґРЅРѕР№ РєР°СЂС‚РёРЅРєРё.
             if (Math.Abs(k - 1) > 0.001)
                 foreach (var line in result.Lines)
                     for (int i = 0; i < line.Words.Count; i++)
@@ -90,7 +90,7 @@ public static class TextRecognizer
         }
     }
 
-    /// <summary>Мелкий текст движки читают хуже — небольшие области увеличиваем в 2 раза; огромные — уменьшаем.</summary>
+    /// <summary>РњРµР»РєРёР№ С‚РµРєСЃС‚ РґРІРёР¶РєРё С‡РёС‚Р°СЋС‚ С…СѓР¶Рµ вЂ” РЅРµР±РѕР»СЊС€РёРµ РѕР±Р»Р°СЃС‚Рё СѓРІРµР»РёС‡РёРІР°РµРј РІ 2 СЂР°Р·Р°; РѕРіСЂРѕРјРЅС‹Рµ вЂ” СѓРјРµРЅСЊС€Р°РµРј.</summary>
     static (byte[] Png, double Scale, int Width, int Height) Prepare(byte[] png)
     {
         try
@@ -99,7 +99,7 @@ public static class TextRecognizer
             if (bmp is null) return (png, 1, 0, 0);
             double k = 1;
             int side = Math.Max(bmp.Width, bmp.Height);
-            if (side < 900) k = 3;        // совсем мелкий фрагмент — сильнее увеличиваем
+            if (side < 900) k = 3;        // СЃРѕРІСЃРµРј РјРµР»РєРёР№ С„СЂР°РіРјРµРЅС‚ вЂ” СЃРёР»СЊРЅРµРµ СѓРІРµР»РёС‡РёРІР°РµРј
             else if (side < 1600) k = 2;
             if (Math.Max(bmp.Width, bmp.Height) * k > 8000) k = 8000.0 / Math.Max(bmp.Width, bmp.Height);
             if (Math.Abs(k - 1) < 0.01) return (png, 1, bmp.Width, bmp.Height);
@@ -108,7 +108,7 @@ public static class TextRecognizer
             if (scaled is null) return (png, 1, bmp.Width, bmp.Height);
             using var img = SKImage.FromBitmap(scaled);
             using var data = img.Encode(SKEncodedImageFormat.Png, 100);
-            // Точный масштаб по ширине (размер округлён до целых пикселей).
+            // РўРѕС‡РЅС‹Р№ РјР°СЃС€С‚Р°Р± РїРѕ С€РёСЂРёРЅРµ (СЂР°Р·РјРµСЂ РѕРєСЂСѓРіР»С‘РЅ РґРѕ С†РµР»С‹С… РїРёРєСЃРµР»РµР№).
             return (data.ToArray(), info.Width / (double)bmp.Width, bmp.Width, bmp.Height);
         }
         catch
@@ -119,7 +119,7 @@ public static class TextRecognizer
 
     static double Num(string s) => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>Формат Windows-скрипта: «L» — новая строка, «W x y w h текст» — слово.</summary>
+    /// <summary>Р¤РѕСЂРјР°С‚ Windows-СЃРєСЂРёРїС‚Р°: В«LВ» вЂ” РЅРѕРІР°СЏ СЃС‚СЂРѕРєР°, В«W x y w h С‚РµРєСЃС‚В» вЂ” СЃР»РѕРІРѕ.</summary>
     static OcrResult ParseWords(string output)
     {
         var r = new OcrResult();
@@ -131,14 +131,14 @@ public static class TextRecognizer
             if (p.Length < 6 || p[0] != "W") continue;
             if (line is null) { line = new OcrLine(); r.Lines.Add(line); }
             var text = string.Join("\t", p.Skip(5));
-            if (text.Length > 0) line.Words.Add(new OcrWord(text, Num(p[1]), Num(p[2]), Num(p[3]), Num(p[4])));
+            if (text.Length > 0) line.Words.Add(new OcrWord(OcrLanguage.FixDigits(text), Num(p[1]), Num(p[2]), Num(p[3]), Num(p[4])));
         }
         return r;
     }
 
     /// <summary>
-    /// macOS Vision отдаёт строки с рамками в долях картинки (начало координат внизу слева).
-    /// Слова внутри строки — по пробелам, ширина пропорциональна числу символов.
+    /// macOS Vision РѕС‚РґР°С‘С‚ СЃС‚СЂРѕРєРё СЃ СЂР°РјРєР°РјРё РІ РґРѕР»СЏС… РєР°СЂС‚РёРЅРєРё (РЅР°С‡Р°Р»Рѕ РєРѕРѕСЂРґРёРЅР°С‚ РІРЅРёР·Сѓ СЃР»РµРІР°).
+    /// РЎР»РѕРІР° РІРЅСѓС‚СЂРё СЃС‚СЂРѕРєРё вЂ” РїРѕ РїСЂРѕР±РµР»Р°Рј, С€РёСЂРёРЅР° РїСЂРѕРїРѕСЂС†РёРѕРЅР°Р»СЊРЅР° С‡РёСЃР»Сѓ СЃРёРјРІРѕР»РѕРІ.
     /// </summary>
     static OcrResult ParseMac(string output, double imgW, double imgH)
     {
@@ -157,7 +157,7 @@ public static class TextRecognizer
             foreach (var part in parts)
             {
                 double pw = perChar * part.Length;
-                line.Words.Add(new OcrWord(part, cx, y, pw, h));
+                line.Words.Add(new OcrWord(OcrLanguage.FixDigits(part), cx, y, pw, h));
                 cx += pw + perChar;
             }
             r.Lines.Add(line);
@@ -165,7 +165,7 @@ public static class TextRecognizer
         return r;
     }
 
-    /// <summary>tesseract … tsv: уровень 5 — слова; строки — по (блок, абзац, строка).</summary>
+    /// <summary>tesseract вЂ¦ tsv: СѓСЂРѕРІРµРЅСЊ 5 вЂ” СЃР»РѕРІР°; СЃС‚СЂРѕРєРё вЂ” РїРѕ (Р±Р»РѕРє, Р°Р±Р·Р°С†, СЃС‚СЂРѕРєР°).</summary>
     static OcrResult ParseTesseract(string tsv)
     {
         var r = new OcrResult();
@@ -179,20 +179,21 @@ public static class TextRecognizer
             if (text.Length == 0) continue;
             var k = $"{p[2]}.{p[3]}.{p[4]}";
             if (k != key) { key = k; line = new OcrLine(); r.Lines.Add(line); }
-            line!.Words.Add(new OcrWord(text, Num(p[6]), Num(p[7]), Num(p[8]), Num(p[9])));
+            line!.Words.Add(new OcrWord(OcrLanguage.FixDigits(text), Num(p[6]), Num(p[7]), Num(p[8]), Num(p[9])));
         }
         return r;
     }
 
-    // ── Windows: Windows.Media.Ocr ─────────────────────────────────────────────
+    // в”Ђв”Ђ Windows: Windows.Media.Ocr в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
     const string PsScript = """
-        param([string]$Path)
+        param([string]$Path, [string]$Lang = '')
         $ErrorActionPreference = 'Stop'
         [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
         Add-Type -AssemblyName System.Runtime.WindowsRuntime
         $null = [Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime]
         $null = [Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime]
         $null = [Windows.Graphics.Imaging.BitmapDecoder, Windows.Graphics, ContentType = WindowsRuntime]
+        $null = [Windows.Globalization.Language, Windows.Globalization, ContentType = WindowsRuntime]
         $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
             $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
         function Await($op, [Type]$type) {
@@ -200,7 +201,14 @@ public static class TextRecognizer
             $null = $task.Wait(-1)
             $task.Result
         }
-        $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+        if ($Lang -ne '') {
+            $language = New-Object Windows.Globalization.Language $Lang
+            $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($language)
+            if ($engine -eq $null) { exit 4 }
+        }
+        else {
+            $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+        }
         if ($engine -eq $null) {
             $lang = [Windows.Media.Ocr.OcrEngine]::AvailableRecognizerLanguages | Select-Object -First 1
             if ($lang -ne $null) { $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($lang) }
@@ -226,15 +234,37 @@ public static class TextRecognizer
     {
         var script = Path.Combine(dir, "ocr.ps1");
         await File.WriteAllTextAsync(script, PsScript, new UTF8Encoding(true));
-        var (code, stdout, stderr) = await RunAsync("powershell.exe",
-            new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script, image });
+
+        // РЇР·С‹Рє РёР· РїСЂРѕС„РёР»СЏ РјРѕР¶РµС‚ Р±С‹С‚СЊ СЂСѓСЃСЃРєРёРј, Р° С‚РµРєСЃС‚ вЂ” Р°РЅРіР»РёР№СЃРєРёРј: РґРІРёР¶РѕРє С‚РѕРіРґР° В«С‡РёС‚Р°РµС‚В» РєРёСЂРёР»Р»РёС†РµР№.
+        // РџСЂРѕРіРѕРЅСЏРµРј РѕР±Р° Рё Р±РµСЂС‘Рј СЂРµР·СѓР»СЊС‚Р°С‚, РіРґРµ Р±РѕР»СЊС€Рµ Р·РЅР°РєРѕРјС‹С… СЃР»РѕРІ.
+        var profile = await RunOcrAsync(script, image, null);
+        var english = await RunOcrAsync(script, image, "en-US");
+
+        if (profile is null && english is null)
+            throw new OcrException(L.T("Р Р°СЃРїРѕР·РЅР°РІР°РЅРёРµ С‚РµРєСЃС‚Р° РЅРµ СЃСЂР°Р±РѕС‚Р°Р»Рѕ."));
+        if (profile is null) return english!;
+        if (english is null) return profile;
+
+        double profileScore = OcrLanguage.Score(ParseWords(profile).Text, russian: true) + 0.02;
+        double englishScore = OcrLanguage.Score(ParseWords(english).Text, russian: false);
+        return englishScore > profileScore ? english : profile;
+    }
+
+    /// <summary>РћРґРёРЅ РїСЂРѕРіРѕРЅ Windows OCR; null вЂ” СЌС‚РѕРіРѕ СЏР·С‹РєР° СЂР°СЃРїРѕР·РЅР°РІР°РЅРёСЏ РІ СЃРёСЃС‚РµРјРµ РЅРµС‚.</summary>
+    static async Task<string?> RunOcrAsync(string script, string image, string? language)
+    {
+        var args = new List<string> { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script, image };
+        if (language is not null) args.Add(language);
+
+        var (code, stdout, stderr) = await RunAsync("powershell.exe", args.ToArray());
+        if (code == 4) return null;
         if (code == 3 || stderr.Contains("NO_LANGUAGES"))
-            throw new OcrException(L.T("В Windows не установлен ни один язык распознавания. Параметры → Время и язык → Язык → добавь язык (вместе с ним ставится распознавание текста)."));
-        if (code != 0) throw new OcrException(FirstLine(stderr) ?? L.T("Распознавание текста не сработало."));
+            throw new OcrException(L.T("Р’ Windows РЅРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅ РЅРё РѕРґРёРЅ СЏР·С‹Рє СЂР°СЃРїРѕР·РЅР°РІР°РЅРёСЏ. РџР°СЂР°РјРµС‚СЂС‹ в†’ Р’СЂРµРјСЏ Рё СЏР·С‹Рє в†’ РЇР·С‹Рє в†’ РґРѕР±Р°РІСЊ СЏР·С‹Рє (РІРјРµСЃС‚Рµ СЃ РЅРёРј СЃС‚Р°РІРёС‚СЃСЏ СЂР°СЃРїРѕР·РЅР°РІР°РЅРёРµ С‚РµРєСЃС‚Р°)."));
+        if (code != 0) throw new OcrException(FirstLine(stderr) ?? L.T("Р Р°СЃРїРѕР·РЅР°РІР°РЅРёРµ С‚РµРєСЃС‚Р° РЅРµ СЃСЂР°Р±РѕС‚Р°Р»Рѕ."));
         return stdout;
     }
 
-    // ── macOS: Vision ─────────────────────────────────────────────────────────
+    // в”Ђв”Ђ macOS: Vision в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
     const string JxaScript = """
         ObjC.import('Foundation');
         ObjC.import('Vision');
@@ -264,11 +294,11 @@ public static class TextRecognizer
         var script = Path.Combine(dir, "ocr.js");
         await File.WriteAllTextAsync(script, JxaScript);
         var (code, stdout, stderr) = await RunAsync("osascript", new[] { "-l", "JavaScript", script, image });
-        if (code != 0) throw new OcrException(FirstLine(stderr) ?? L.T("Распознавание текста не сработало."));
+        if (code != 0) throw new OcrException(FirstLine(stderr) ?? L.T("Р Р°СЃРїРѕР·РЅР°РІР°РЅРёРµ С‚РµРєСЃС‚Р° РЅРµ СЃСЂР°Р±РѕС‚Р°Р»Рѕ."));
         return stdout;
     }
 
-    // ── Linux: tesseract ──────────────────────────────────────────────────────
+    // в”Ђв”Ђ Linux: tesseract в”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђв”Ђ
     static async Task<string> TesseractAsync(string image)
     {
         string? langs = null;
@@ -281,13 +311,13 @@ public static class TextRecognizer
         }
         catch (System.ComponentModel.Win32Exception)
         {
-            throw new OcrException(L.T("Для распознавания текста установи tesseract: sudo apt install tesseract-ocr tesseract-ocr-rus"));
+            throw new OcrException(L.T("Р”Р»СЏ СЂР°СЃРїРѕР·РЅР°РІР°РЅРёСЏ С‚РµРєСЃС‚Р° СѓСЃС‚Р°РЅРѕРІРё tesseract: sudo apt install tesseract-ocr tesseract-ocr-rus"));
         }
         var args = new List<string> { image, "stdout" };
         if (langs is not null) { args.Add("-l"); args.Add(langs); }
         args.Add("tsv");
         var (code, stdout, stderr) = await RunAsync("tesseract", args);
-        if (code != 0) throw new OcrException(FirstLine(stderr) ?? L.T("Распознавание текста не сработало."));
+        if (code != 0) throw new OcrException(FirstLine(stderr) ?? L.T("Р Р°СЃРїРѕР·РЅР°РІР°РЅРёРµ С‚РµРєСЃС‚Р° РЅРµ СЃСЂР°Р±РѕС‚Р°Р»Рѕ."));
         return stdout;
     }
 
@@ -306,7 +336,7 @@ public static class TextRecognizer
             StandardErrorEncoding = Encoding.UTF8,
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
-        using var p = Process.Start(psi) ?? throw new OcrException(L.T("Распознавание текста не сработало."));
+        using var p = Process.Start(psi) ?? throw new OcrException(L.T("Р Р°СЃРїРѕР·РЅР°РІР°РЅРёРµ С‚РµРєСЃС‚Р° РЅРµ СЃСЂР°Р±РѕС‚Р°Р»Рѕ."));
         var outTask = p.StandardOutput.ReadToEndAsync();
         var errTask = p.StandardError.ReadToEndAsync();
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
@@ -314,7 +344,7 @@ public static class TextRecognizer
         catch (OperationCanceledException)
         {
             try { p.Kill(true); } catch { }
-            throw new OcrException(L.T("Распознавание текста заняло слишком много времени."));
+            throw new OcrException(L.T("Р Р°СЃРїРѕР·РЅР°РІР°РЅРёРµ С‚РµРєСЃС‚Р° Р·Р°РЅСЏР»Рѕ СЃР»РёС€РєРѕРј РјРЅРѕРіРѕ РІСЂРµРјРµРЅРё."));
         }
         return (p.ExitCode, await outTask, await errTask);
     }

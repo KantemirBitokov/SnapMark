@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.40
+- **The right language for recognition.** English text on a Russian Windows was sometimes “read” as Cyrillic, because the engine uses the language from the user profile. The picture is now recognised with both the profile language and English, and the result with more common words wins.
+- **0 and O.** In number-like tokens the usual confusion is corrected: “1O:3O” becomes “10:30”, “2O24” becomes “2024”, while words such as “B2B” are left alone.
+
 ## 1.9.39
 - **Markdown lists survive better.** A line indented relative to the body text becomes a list item even when the OCR dropped the bullet glyph itself, and the first letter of such items is capitalised — “copy and share” turns into “Copy and share”.
 
